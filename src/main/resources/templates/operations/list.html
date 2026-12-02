@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>moneyKeeper — учёт расходов и доходов</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page">
+    <header class="page__header">
+        <h1>moneyKeeper</h1>
+        <nav class="tabs" aria-label="Разделы">
+            <a class="tab tab--active" th:href="@{/operations(month=${month})}" aria-current="page">Операции</a>
+            <a class="tab" th:href="@{/reports(month=${month})}">Отчёты</a>
+        </nav>
+        <nav class="month-switch">
+            <a class="btn btn--ghost" th:href="@{/operations(month=${prevMonth})}">‹</a>
+            <span class="month-switch__label" th:text="${#temporals.format(summary.from, 'LLLL yyyy')}">месяц</span>
+            <a class="btn btn--ghost" th:href="@{/operations(month=${nextMonth})}">›</a>
+        </nav>
+    </header>
+
+    <section class="cards">
+        <article class="card card--income" data-print-region>
+            <span class="card__label">Доходы</span>
+            <span class="card__value" th:text="${#numbers.formatDecimal(summary.income, 1, 'WHITESPACE', 2, 'COMMA')}">0,00</span>
+        </article>
+        <article class="card card--expense" data-print-region>
+            <span class="card__label">Расходы</span>
+            <span class="card__value" th:text="${#numbers.formatDecimal(summary.expense, 1, 'WHITESPACE', 2, 'COMMA')}">0,00</span>
+        </article>
+        <article class="card" data-print-region
+                 th:classappend="${summary.balance() >= 0} ? 'card--income' : 'card--expense'">
+            <span class="card__label">Итог</span>
+            <span class="card__value" th:text="${#numbers.formatDecimal(summary.balance(), 1, 'WHITESPACE', 2, 'COMMA')}">0,00</span>
+        </article>
+    </section>
+
+    <section class="panel" th:if="${saved}">
+        <p class="notice notice--ok">Запись добавлена.</p>
+    </section>
+    <section class="panel" th:if="${updated}">
+        <p class="notice notice--ok">Изменения сохранены.</p>
+    </section>
+
+    <section class="panel">
+        <h2>Новая операция</h2>
+        <form class="form" th:action="@{/operations}" th:object="${form}" method="post" novalidate>
+            <input type="hidden" name="month" th:value="${month}">
+            <div class="form__row">
+                <div class="field">
+                    <label class="field__label" for="amount-input">Сумма</label>
+                    <div class="stepper">
+                        <button type="button" class="stepper__btn" data-step="-1" tabindex="-1"
+                                aria-label="Уменьшить сумму">−</button>
+                        <input id="amount-input" class="field__input stepper__input" type="text"
+                               inputmode="decimal" autocomplete="off" placeholder="0,00"
+                               data-amount-input th:field="*{amount}" autofocus>
+                        <button type="button" class="stepper__btn" data-step="1" tabindex="-1"
+                                aria-label="Увеличить сумму">+</button>
+                    </div>
+                    <span class="field__error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></span>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="date-input">Дата</label>
+                    <div class="datepicker" data-datepicker
+                         th:attr="data-iso-date=${#temporals.format(form.occurredOn, 'yyyy-MM-dd')}">
+                        <div class="datepicker__inner">
+                            <input class="field__input datepicker__input" type="text"
+                                   inputmode="numeric" autocomplete="off" placeholder="дд.мм.гггг"
+                                   aria-haspopup="dialog" aria-expanded="false"
+                                   name="occurredOn" data-date-input
+                                   th:value="${form.occurredOn != null ? #temporals.format(form.occurredOn, 'dd.MM.yyyy') : ''}">
+                            <div class="calendar" data-date-picker hidden></div>
+                        </div>
+                    </div>
+                    <span class="field__error" th:if="${#fields.hasErrors('occurredOn')}" th:errors="*{occurredOn}"></span>
+                </div>
+                <div class="field field--kind">
+                    <span class="field__label" id="kind-label">Тип</span>
+                    <div class="segmented" data-kind-switch data-kind-scope="create"
+                         role="radiogroup" aria-labelledby="kind-label">
+                        <button type="button" class="segmented__option" role="radio"
+                                data-kind-value="EXPENSE">Расход</button>
+                        <button type="button" class="segmented__option" role="radio"
+                                data-kind-value="INCOME">Доход</button>
+                        <input type="hidden" name="kind" data-kind-input th:value="*{kind}">
+                    </div>
+                    <span class="field__error" th:if="${#fields.hasErrors('kind')}" th:errors="*{kind}"></span>
+                </div>
+                <div class="field field--category">
+                    <span class="field__label" id="category-label">Категория</span>
+                    <div class="selector" data-selector data-kind-scope="create"
+                         th:attr="data-kind=${form.kind.name()},data-category=${form.categoryId}">
+                        <button type="button" class="selector__display" data-display
+                                aria-haspopup="listbox" aria-expanded="false" aria-labelledby="category-label">
+                            <span class="selector__value" data-label>— выберите —</span>
+                            <span class="selector__caret" aria-hidden="true">▾</span>
+                        </button>
+                        <input type="hidden" name="categoryId" data-category-input
+                               th:value="*{categoryId}">
+                        <div class="selector__popup" data-popup role="listbox" hidden>
+                            <button type="button" class="selector__option" role="option"
+                                    th:each="c : ${categories}"
+                                    th:attr="data-value=${c.id()},data-label=${c.name()},data-kind=${c.kind()}"
+                                    th:text="${c.name()}">Еда</button>
+                            <p class="selector__empty" hidden>Нет категорий для этого типа</p>
+                        </div>
+                    </div>
+                    <span class="field__error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></span>
+                </div>
+            </div>
+            <div class="form__row">
+                <label class="field field--wide">
+                    <span class="field__label">Комментарий</span>
+                    <input class="field__input" type="text" maxlength="512"
+                           placeholder="Например: продукты в «Пятёрочке»" th:field="*{comment}">
+                    <span class="field__error" th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}"></span>
+                </label>
+                <button class="btn btn--primary" type="submit">Добавить</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel" data-print-region>
+        <div class="panel__head">
+            <h2>Операции за период</h2>
+            <button class="btn btn--ghost btn--icon" type="button" data-print
+                    title="Печать" aria-label="Печать">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <path d="M7 3h10v4H7z" fill="currentColor"></path>
+                    <path d="M6 8h12a3 3 0 0 1 3 3v5h-3v5H6v-5H3v-5a3 3 0 0 1 3-3zm2 8v5h8v-5H8zm-2-3h1v2H6v-2zm11 0h1a1 1 0 0 1 1 1v1h-2v-2z"
+                          fill="currentColor"></path>
+                </svg>
+            </button>
+        </div>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Категория</th>
+                <th>Тип</th>
+                <th class="table__num">Сумма</th>
+                <th>Комментарий</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${summary.operations()}">
+                <td th:text="${#temporals.format(o.occurredOn(), 'dd.MM.yyyy')}">01.01.2025</td>
+                <td th:text="${o.categoryName()}">Еда</td>
+                <td>
+                    <span class="tag" th:classappend="${o.expense()} ? 'tag--expense' : 'tag--income'"
+                          th:text="${o.kindLabel()}">Расход</span>
+                </td>
+                <td class="table__num" th:classappend="${o.expense()} ? 'num--expense' : 'num--income'"
+                    th:text="${#numbers.formatDecimal(o.amount(), 1, 'WHITESPACE', 2, 'COMMA')}">0,00</td>
+                <td class="table__comment" th:text="${o.comment() ?: '—'}">—</td>
+                <td class="table__actions">
+                    <a class="btn btn--link" th:href="@{/operations/{id}/edit(id=${o.id()}, month=${month})}"
+                       title="Редактировать" aria-label="Редактировать">✎</a>
+                    <form class="inline-form" th:action="@{/operations/{id}/delete(id=${o.id()})}" method="post">
+                        <input type="hidden" name="month" th:value="${month}">
+                        <button class="btn btn--link btn--link-danger" type="submit" title="Удалить"
+                                aria-label="Удалить">✕</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(summary.operations())}">
+                <td colspan="6" class="table__empty">Пока нет ни одной записи — добавьте первую выше.</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<!-- Edit modal: rendered only when the controller supplied an "editing" model attribute. -->
+<div class="modal" th:if="${editing}" id="edit-modal" role="dialog" aria-modal="true"
+     aria-labelledby="edit-modal-title" th:attr="data-cancel-url=@{/operations(month=${month})}">
+    <div class="modal__backdrop" data-close="true"></div>
+    <div class="modal__dialog">
+        <header class="modal__header">
+            <h2 id="edit-modal-title">Редактирование операции</h2>
+            <a class="btn btn--link" th:href="@{/operations(month=${month})}"
+               title="Закрыть" aria-label="Закрыть">✕</a>
+        </header>
+        <form th:action="@{/operations/{id}(id=${editing.id()})}" method="post" id="edit-form">
+            <input type="hidden" name="month" th:value="${month}">
+
+            <div class="field">
+                <span class="field__label">Тип</span>
+                <div class="segmented segmented--static">
+                    <span class="segmented__item"
+                          th:classappend="${editing.expense ? 'segment-active-expense' : 'segment-active-income'}"
+                          th:text="${editing.kind().displayName}">Расход</span>
+                </div>
+            </div>
+
+            <div class="form__row modal__row">
+                <div class="field">
+                    <label class="field__label" for="edit-amount">Сумма</label>
+                    <div class="stepper">
+                        <button type="button" class="stepper__btn" data-step="-1" tabindex="-1"
+                                aria-label="Уменьшить сумму">−</button>
+                        <input id="edit-amount" class="field__input stepper__input" type="text"
+                               inputmode="decimal" autocomplete="off"
+                               name="amount" data-amount-input th:value="${editing.amount()}" autofocus>
+                        <button type="button" class="stepper__btn" data-step="1" tabindex="-1"
+                                aria-label="Увеличить сумму">+</button>
+                    </div>
+                    <span class="field__error"
+                          th:if="${editErrors != null and editErrors.hasFieldErrors('amount')}"
+                          th:text="${editErrors == null ? '' : editErrors.getFieldError('amount').defaultMessage}"></span>
+                </div>
+                <div class="field">
+                    <span class="field__label">Дата</span>
+                    <div class="datepicker" data-datepicker
+                         th:attr="data-iso-date=${editing.occurredOn().toString()}">
+                        <div class="datepicker__inner">
+                            <input class="field__input datepicker__input" type="text"
+                                   inputmode="numeric" autocomplete="off" placeholder="дд.мм.гггг"
+                                   aria-haspopup="dialog" aria-expanded="false"
+                                   name="occurredOn" data-date-input th:value="${editing.occurredOnLabel()}">
+                            <div class="calendar" data-date-picker hidden></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field">
+                <span class="field__label" id="edit-category-label">Категория</span>
+                <div class="selector" data-selector data-kind-scope="edit"
+                     th:attr="data-kind=${editing.kind().name()},data-category=${editing.categoryId()}">
+                    <input type="hidden" name="kind" th:value="${editing.kind().name()}">
+                    <input type="hidden" name="categoryId" data-category-input
+                           th:value="${editing.categoryId()}">
+                    <button type="button" class="selector__display" data-display aria-haspopup="listbox"
+                            aria-expanded="false" aria-labelledby="edit-category-label">
+                        <span class="selector__value" data-label
+                              th:text="${#lists.isEmpty(editing.categories())} ? 'Нет категорий' : ${editing.categories().get(0).name()}">Еда</span>
+                        <span class="selector__caret" aria-hidden="true">▾</span>
+                    </button>
+                    <div class="selector__popup" data-popup role="listbox" hidden>
+                        <th:block th:each="c : ${editing.categories()}">
+                            <button type="button" class="selector__option" role="option"
+                                    th:attr="data-value=${c.id()},data-kind=${c.kind()},data-label=${c.name()}"
+                                    th:text="${c.name()}"></button>
+                        </th:block>
+                    </div>
+                </div>
+                <span class="field__error"
+                      th:if="${editErrors != null and editErrors.hasFieldErrors('categoryId')}"
+                      th:text="${editErrors == null ? '' : editErrors.getFieldError('categoryId').defaultMessage}"></span>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="edit-comment">Комментарий</label>
+                <input id="edit-comment" class="field__input" type="text" maxlength="512"
+                       placeholder="Например: продукты в «Пятёрочке»"
+                       name="comment" data-comment-input th:value="${editing.comment()}">
+                <span class="field__error"
+                      th:if="${editErrors != null and editErrors.hasFieldErrors('comment')}"
+                      th:text="${editErrors == null ? '' : editErrors.getFieldError('comment').defaultMessage}"></span>
+            </div>
+
+            <footer class="modal__footer">
+                <a class="btn btn--ghost" th:href="@{/operations(month=${month})}">Отмена</a>
+                <button class="btn btn--primary" type="submit">Сохранить</button>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

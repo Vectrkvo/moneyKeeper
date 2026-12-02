@@ -1,0 +1,919 @@
+:root {
+    /* Category palette for the report pie chart; index = ReportSlice.colorIndex. */
+    --slice-0: #2563eb;
+    --slice-1: #16a34a;
+    --slice-2: #dc2626;
+    --slice-3: #d97706;
+    --slice-4: #7c3aed;
+    --slice-5: #0891b2;
+    --slice-6: #db2777;
+    --slice-7: #65a30d;
+    --slice-8: #ea580c;
+    --slice-9: #4f46e5;
+    --slice-10: #0d9488;
+    --slice-11: #a16207;
+
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --border: #e2e5ea;
+    --text: #1f2430;
+    --muted: #6b7280;
+    --income: #15803d;
+    --expense: #b42318;
+    --accent: #2563eb;
+    --radius: 10px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.page {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 24px 20px 48px;
+}
+
+.page__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.page__header h1 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+}
+
+.month-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.month-switch__label {
+    min-width: 150px;
+    text-align: center;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.card__label {
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.card__value {
+    font-size: 22px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.card--income .card__value {
+    color: var(--income);
+}
+
+.card--expense .card__value {
+    color: var(--expense);
+}
+
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 20px;
+}
+
+.panel h2 {
+    margin: 0 0 14px;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+}
+
+/* Panel title row: the optional action sits on the title line. */
+.panel__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.panel__head h2 {
+    margin: 0;
+}
+
+.btn--icon {
+    padding: 6px;
+    line-height: 0;
+    color: var(--muted);
+}
+
+.btn--icon:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.notice {
+    margin: 0;
+}
+
+.notice--ok {
+    color: var(--income);
+}
+
+.form__row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.form__row + .form__row {
+    margin-top: 12px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 160px;
+}
+
+.field--wide {
+    flex: 1 1 320px;
+}
+
+.field--category {
+    flex: 0 0 260px;
+}
+
+/* Amount stepper: native number spinners do not render in JavaFX WebView. */
+.stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.stepper__input {
+    width: 120px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.stepper__btn {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: #f2f4f7;
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stepper__btn:hover {
+    background: #e8ecf2;
+    border-color: #cfd5de;
+}
+
+.stepper__btn:active {
+    background: #dde3ec;
+}
+
+/* Date field: the whole field opens the custom calendar popup. */
+.datepicker {
+    position: relative;
+}
+
+.datepicker__inner {
+    position: relative;
+}
+
+.datepicker__input {
+    width: 140px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.calendar {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 30;
+    width: 268px;
+    padding: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 28px rgba(31, 36, 48, 0.14);
+}
+
+.calendar[hidden] {
+    display: none;
+}
+
+.calendar__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.calendar__title {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.calendar__nav {
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    cursor: pointer;
+    font: inherit;
+    line-height: 1;
+}
+
+.calendar__nav:hover {
+    background: #f2f4f7;
+}
+
+.calendar__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+
+.calendar__weekday {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    padding-bottom: 4px;
+}
+
+.calendar__cell {
+    height: 30px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.calendar__cell:hover {
+    background: #f2f4f7;
+}
+
+.calendar__cell--today {
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.calendar__cell--selected {
+    background: var(--accent);
+    color: #fff;
+}
+
+.calendar__cell--selected:hover {
+    background: var(--accent);
+}
+
+.calendar__cell--disabled {
+    color: #c3c8d1;
+    cursor: default;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.calendar__cell--empty {
+    cursor: default;
+}
+
+.calendar__foot {
+    margin-top: 8px;
+    text-align: center;
+}
+
+.calendar__link {
+    border: none;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+
+/* Kind switch: segmented control above the category picker. */
+.field--kind {
+    flex: 0 0 200px;
+}
+
+.segmented {
+    display: flex;
+    padding: 3px;
+    gap: 3px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #f2f4f7;
+}
+
+.segmented__option {
+    flex: 1 1 0;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 7px;
+    background: none;
+    font: inherit;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.segmented__option:hover {
+    color: var(--text);
+}
+
+.segmented__option--active[data-kind="EXPENSE"] {
+    background: var(--surface);
+    color: var(--expense);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(31, 36, 48, 0.12);
+}
+
+.segmented__option--active[data-kind="INCOME"] {
+    background: var(--surface);
+    color: var(--income);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(31, 36, 48, 0.12);
+}
+
+/* Category picker: replaces <select>, whose change event is unreliable in WebView. */
+.selector {
+    position: relative;
+}
+
+.selector__display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+
+.selector__display:focus {
+    outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-color: var(--accent);
+}
+
+.selector__value--empty {
+    color: var(--muted);
+}
+
+.selector__caret {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.selector__popup {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    max-height: 280px;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 28px rgba(31, 36, 48, 0.14);
+    padding: 6px;
+}
+
+.selector__popup[hidden] {
+    display: none;
+}
+
+.selector__group-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    padding: 6px 8px 4px;
+}
+
+.selector__option[hidden] {
+    display: none;
+}
+
+.selector__empty {
+    margin: 0;
+    padding: 10px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.selector__empty[hidden] {
+    display: none;
+}
+
+.selector__group + .selector__group {
+    margin-top: 4px;
+    border-top: 1px solid var(--border);
+    padding-top: 4px;
+}
+
+.selector__option {
+    display: block;
+    width: 100%;
+    padding: 7px 10px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.selector__option:hover,
+.selector__option--active {
+    background: #f2f4f7;
+}
+
+.selector__option--selected {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.field__label {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.field__input {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+    background: #fff;
+    color: inherit;
+}
+
+.field__input:focus {
+    outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-color: var(--accent);
+}
+
+.field__error {
+    color: var(--expense);
+    font-size: 12px;
+}
+
+.btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn--primary {
+    background: var(--accent);
+    color: #fff;
+}
+
+.btn--primary:hover {
+    background: #1d4ed8;
+}
+
+.btn--ghost {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+    padding: 6px 12px;
+}
+
+.btn--link {
+    background: none;
+    border: none;
+    color: var(--muted);
+    padding: 4px 8px;
+    font-size: 15px;
+    line-height: 1;
+}
+
+.btn--link:hover {
+    color: var(--accent);
+}
+
+/* ------------------------------------------------------------------ modal */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+}
+
+.modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 20, 30, 0.45);
+}
+
+.modal__dialog {
+    position: relative;
+    width: min(520px, calc(100% - 40px));
+    max-height: calc(100% - 60px);
+    overflow: auto;
+    background: var(--surface);
+    border-radius: 14px;
+    box-shadow: 0 18px 48px rgba(16, 24, 40, 0.28);
+    padding: 20px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/*
+ * The dialog scrolls, so an absolutely positioned calendar would be clipped.
+ * Inside the modal it is a flat panel expanding in place instead.
+ */
+.modal .datepicker__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.modal .calendar {
+    position: static;
+    width: 100%;
+}
+
+.modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.modal__header h2 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.modal__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+    position: sticky;
+    bottom: 0;
+    background: var(--surface);
+    padding-top: 10px;
+}
+
+.modal__row {
+    align-items: flex-start;
+}
+
+.modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.segmented--static .segmented__item {
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.segmented__item--active-expense {
+    background: color-mix(in srgb, var(--expense) 12%, transparent);
+    color: var(--expense);
+}
+
+.segmented__item--active-income {
+    background: color-mix(in srgb, var(--income) 12%, transparent);
+    color: var(--income);
+}
+
+.inline-form {
+    display: inline;
+}
+
+.table__actions .btn--link + .inline-form .btn--link {
+    margin-left: 2px;
+}
+
+.btn--link-danger:hover {
+    color: var(--expense);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.table td {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.table tr:last-child td {
+    border-bottom: none;
+}
+
+.table__num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.num--income {
+    color: var(--income);
+}
+
+.num--expense {
+    color: var(--expense);
+}
+
+.table__comment {
+    color: var(--muted);
+    max-width: 320px;
+    overflow-wrap: anywhere;
+}
+
+.table__actions {
+    width: 40px;
+    text-align: right;
+}
+
+.table__empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 28px 10px;
+}
+
+.tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.tag--income {
+    background: #e7f6ec;
+    color: var(--income);
+}
+
+.tag--expense {
+    background: #fdecea;
+    color: var(--expense);
+}
+
+.text-muted {
+    color: var(--muted);
+}
+
+/* Section tabs: Operations / Reports. */
+.tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+}
+
+.tab {
+    padding: 6px 14px;
+    border-radius: 7px;
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.tab:hover {
+    color: var(--text);
+}
+
+.tab--active {
+    background: var(--accent);
+    color: #fff;
+}
+
+.tab--active:hover {
+    color: #fff;
+}
+
+/* Reports: pie chart and legend side by side. */
+.report-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.pie {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.pie path,
+.pie circle {
+    stroke: var(--surface);
+    stroke-width: 1;
+}
+
+.legend-swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    vertical-align: middle;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.report-table th {
+    text-align: left;
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.report-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+}
+
+.report-table__num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.report-table tfoot td {
+    font-weight: 600;
+    border-bottom: none;
+}
+
+.report-empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 40px 10px;
+}
+
+@media (max-width: 720px) {
+    .report-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 720px) {
+    .cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+/*
+ * Print view: the month summary plus the operations table, nothing else.
+ * Used by the print button, which calls the OS print dialog.
+ */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
+    }
+
+    body {
+        background: #fff;
+    }
+
+    .page {
+        padding: 0;
+        max-width: none;
+    }
+
+    .page__header,
+    .panel .form,
+    .notice,
+    .table__actions,
+    .table thead th:last-child,
+    .table tbody td.table__actions,
+    .modal,
+    [data-print] {
+        display: none !important;
+    }
+
+    .card,
+    .panel {
+        border: 1px solid #999;
+    }
+
+    .panel__head {
+        margin-bottom: 10px;
+    }
+
+    .table th:last-child,
+    .table td:last-child {
+        display: none;
+    }
+
+    .table tr {
+        break-inside: avoid;
+    }
+
+/* Reports page while the desktop print dialog is open (class set by app.js initPrint). */
+body.page--report.print-mode .page__header,
+body.page--report.print-mode .segmented,
+body.page--report.print-mode .panel__head .btn {
+    display: none !important;
+}
+
+/* Reports page: print only the chart + table block, hide tabs, month switch and buttons. */
+    body.page--report .page__header,
+    body.page--report .segmented,
+    body.page--report .panel__head .btn,
+    body.page--report .panel__head .btn--icon {
+        display: none !important;
+    }
+}

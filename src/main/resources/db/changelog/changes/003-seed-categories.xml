@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Default category dictionary. Seeding lives in migrations from now on, so a fresh
+        install and an upgraded one end up with the same data.
+    -->
+    <changeSet id="003-seed-categories" author="moneyKeeper">
+        <!--
+            Only seed an empty dictionary. A database baselined from an older Hibernate-made
+            schema already has these rows, and re-inserting them would violate uk_category_code.
+        -->
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM category</sqlCheck>
+        </preConditions>
+
+        <insert tableName="category">
+            <column name="code" value="food"/>
+            <column name="name" value="Еда"/>
+            <column name="kind" value="EXPENSE"/>
+            <column name="sort_order" valueNumeric="10"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+        <insert tableName="category">
+            <column name="code" value="fuel"/>
+            <column name="name" value="Топливо и транспорт"/>
+            <column name="kind" value="EXPENSE"/>
+            <column name="sort_order" valueNumeric="20"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+        <insert tableName="category">
+            <column name="code" value="utilities"/>
+            <column name="name" value="Коммунальные платежи"/>
+            <column name="kind" value="EXPENSE"/>
+            <column name="sort_order" valueNumeric="30"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+        <insert tableName="category">
+            <column name="code" value="housing"/>
+            <column name="name" value="Жильё"/>
+            <column name="kind" value="EXPENSE"/>
+            <column name="sort_order" valueNumeric="40"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+        <insert tableName="category">
+            <column name="code" value="health"/>
+            <column name="name" value="Здоровье"/>
+            <column name="kind" value="EXPENSE"/>
+            <column name="sort_order" valueNumeric="50"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+        <insert tableName="category">
+            <column name="code" value="clothes"/>
+            <column name="name" value="Одежда и обувь"/>
+            <column name="kind" value="EXPENSE"/>
+            <column name="sort_order" valueNumeric="60"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+        <insert tableName="category">
+            <column name="code" value="leisure"/>
+            <column name="name" value="Досуг и развлечения"/>
+            <column name="kind" value="EXPENSE"/>
+            <column name="sort_order" valueNumeric="70"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+        <insert tableName="category">
+            <column name="code" value="kids"/>
+            <column name="name" value="Дети и образование"/>
+            <column name="kind" value="EXPENSE"/>
+            <column name="sort_order" valueNumeric="80"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+        <insert tableName="category">
+            <column name="code" value="gifts"/>
+            <column name="name" value="Подарки и благотворительность"/>
+            <column name="kind" value="EXPENSE"/>
+            <column name="sort_order" valueNumeric="90"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+        <insert tableName="category">
+            <column name="code" value="other_expense"/>
+            <column name="name" value="Прочее"/>
+            <column name="kind" value="EXPENSE"/>
+            <column name="sort_order" valueNumeric="100"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+
+        <insert tableName="category">
+            <column name="code" value="salary"/>
+            <column name="name" value="Зарплата"/>
+            <column name="kind" value="INCOME"/>
+            <column name="sort_order" valueNumeric="10"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+        <insert tableName="category">
+            <column name="code" value="advance"/>
+            <column name="name" value="Аванс и премия"/>
+            <column name="kind" value="INCOME"/>
+            <column name="sort_order" valueNumeric="20"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+        <insert tableName="category">
+            <column name="code" value="freelance"/>
+            <column name="name" value="Фриланс"/>
+            <column name="kind" value="INCOME"/>
+            <column name="sort_order" valueNumeric="30"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+        <insert tableName="category">
+            <column name="code" value="investment"/>
+            <column name="name" value="Проценты и инвестиции"/>
+            <column name="kind" value="INCOME"/>
+            <column name="sort_order" valueNumeric="40"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+        <insert tableName="category">
+            <column name="code" value="refund"/>
+            <column name="name" value="Возвраты"/>
+            <column name="kind" value="INCOME"/>
+            <column name="sort_order" valueNumeric="50"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+        <insert tableName="category">
+            <column name="code" value="other_income"/>
+            <column name="name" value="Прочие доходы"/>
+            <column name="kind" value="INCOME"/>
+            <column name="sort_order" valueNumeric="100"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

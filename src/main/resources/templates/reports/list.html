@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>moneyKeeper — отчёты</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="page--report">
+<main class="page">
+    <header class="page__header">
+        <h1>moneyKeeper</h1>
+        <nav class="tabs" aria-label="Разделы">
+            <a class="tab" th:href="@{/operations(month=${month})}">Операции</a>
+            <a class="tab tab--active" th:href="@{/reports(month=${month}, kind=${kind})}" aria-current="page">Отчёты</a>
+        </nav>
+        <nav class="month-switch">
+            <a class="btn btn--ghost" th:href="@{/reports(month=${prevMonth}, kind=${kind})}" aria-label="Предыдущий месяц">‹</a>
+            <span class="month-switch__label" th:text="${#temporals.format(report.month(), 'LLLL yyyy')}">месяц</span>
+            <a class="btn btn--ghost" th:href="@{/reports(month=${nextMonth}, kind=${kind})}" aria-label="Следующий месяц">›</a>
+        </nav>
+    </header>
+
+    <section class="panel" data-print-region>
+        <div class="panel__head">
+            <h2 th:text="${kind == 'INCOME' ? 'Доходы по категориям' : 'Расходы по категориям'}">Расходы по категориям</h2>
+            <button class="btn btn--ghost btn--icon" type="button" data-print
+                    title="Печать" aria-label="Печать">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <path d="M7 3h10v4H7z" fill="currentColor"></path>
+                    <path d="M6 8h12a3 3 0 0 1 3 3v5h-3v5H6v-5H3v-5a3 3 0 0 1 3-3zm2 8v5h8v-5H8zm-2-3h1v2H6v-2zm11 0h1a1 1 0 0 1 1 1v1h-2v-2z"
+                          fill="currentColor"></path>
+                </svg>
+            </button>
+        </div>
+
+        <nav class="segmented segmented--static" aria-label="Тип операций">
+            <a th:href="@{/reports(month=${month}, kind='EXPENSE')}"
+               class="segmented__item"
+               th:classappend="${expenseActive ? 'segmented__item--active-expense' : ''}">Расход</a>
+            <a th:href="@{/reports(month=${month}, kind='INCOME')}"
+               class="segmented__item"
+               th:classappend="${incomeActive ? 'segmented__item--active-income' : ''}">Доход</a>
+        </nav>
+
+        <p class="report-empty" th:if="${report.empty()}"
+           th:text="${kind == 'INCOME' ? 'За этот месяц доходов нет' : 'За этот месяц расходов нет'}">Расходов нет</p>
+
+        <div class="report-grid" th:unless="${report.empty()}">
+            <svg class="pie" viewBox="0 0 200 200" role="img"
+                 th:aria-label="${kind == 'INCOME' ? 'Круговая диаграмма доходов по категориям' : 'Круговая диаграмма расходов по категориям'}">
+                <th:block th:each="s : ${report.slices()}">
+                    <path th:if="${s.pathD() != null}" th:attr="d=${s.pathD()}"
+                          th:style="|fill: var(--slice-${s.colorIndex()})|"></path>
+                    <circle th:if="${s.pathD() == null}" cx="100" cy="100" r="90"
+                            th:style="|fill: var(--slice-${s.colorIndex()})|"></circle>
+                </th:block>
+            </svg>
+
+            <div>
+                <table class="report-table">
+                    <thead>
+                    <tr>
+                        <th></th>
+                        <th>Категория</th>
+                        <th class="report-table__num">Сумма</th>
+                        <th class="report-table__num">Доля</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${report.slices()}">
+                        <td>
+                            <span class="legend-swatch" th:style="|background: var(--slice-${s.colorIndex()})|"></span>
+                        </td>
+                        <td th:text="${s.name()}">Еда</td>
+                        <td class="report-table__num" th:text="${s.totalLabel()}">0,00</td>
+                        <td class="report-table__num" th:text="${s.percentLabel()}">0,0%</td>
+                    </tr>
+                    </tbody>
+                    <tfoot>
+                    <tr>
+                        <td></td>
+                        <td>Итого</td>
+                        <td class="report-table__num"
+                            th:text="${#numbers.formatDecimal(report.total(), 1, 'WHITESPACE', 2, 'COMMA')}">0,00</td>
+                        <td class="report-table__num">100,0%</td>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

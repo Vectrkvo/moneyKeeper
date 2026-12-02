@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Adoption guard. Databases created by pre-Liquibase versions of the app already contain
+        these tables (Hibernate ddl-auto=update built them), so the changeSets below must be
+        marked as already applied instead of failing with "table already exists".
+        On a brand-new database the precondition fails and the guard does nothing.
+    -->
+    <changeSet id="000-mark-existing-schema" author="moneyKeeper">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="category" schemaName="PUBLIC"/>
+            <tableExists tableName="operation" schemaName="PUBLIC"/>
+        </preConditions>
+        <tagDatabase tag="pre-liquibase-baseline"/>
+    </changeSet>
+
+    <changeSet id="001-create-category" author="moneyKeeper">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="category" schemaName="PUBLIC"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="category">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_category" nullable="false"/>
+            </column>
+            <column name="code" type="VARCHAR(64)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_category_code"/>
+            </column>
+            <column name="name" type="VARCHAR(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="kind" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sort_order" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="archived" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>moneyKeeper — ошибка</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page">
+    <section class="panel">
+        <h1 th:text="${status} ?: 'Ошибка'">Ошибка</h1>
+        <p th:text="${error} ?: 'Что-то пошло не так'">Что-то пошло не так</p>
+        <p class="text-muted" th:text="${message}">Описание</p>
+        <p class="text-muted" th:if="${path}" th:text="'Путь: ' + ${path}"></p>
+        <a class="btn btn--primary" th:href="@{/operations}">К операциям</a>
+    </section>
+</main>
+</body>
+</html>

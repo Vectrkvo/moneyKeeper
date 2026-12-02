@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- New expense category: books. Sorted between clothes (60) and leisure (70). -->
+    <changeSet id="004-add-expense-category-books" author="moneyKeeper">
+        <!--
+            Guarded insert: a database baselined from an older Hibernate-made schema may
+            already contain this code, and a plain insert would abort the whole startup.
+        -->
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM category WHERE code = 'books'</sqlCheck>
+        </preConditions>
+
+        <insert tableName="category">
+            <column name="code" value="books"/>
+            <column name="name" value="Книги"/>
+            <column name="kind" value="EXPENSE"/>
+            <column name="sort_order" valueNumeric="65"/>
+            <column name="archived" valueBoolean="false"/>
+        </insert>
+
+        <!-- Do not break databases that already have the row (e.g. added by hand). -->
+        <rollback>
+            <delete tableName="category">
+                <where>code = 'books'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
